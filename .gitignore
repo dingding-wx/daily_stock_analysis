@@ -1,0 +1,23 @@
+# 缓存、数据库、临时文件
+data/
+*.db
+*.sqlite
+__pycache__/
+*.pyc
+
+# 环境、密钥
+.venv/
+.env
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+stock-ollama/
+logs/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
