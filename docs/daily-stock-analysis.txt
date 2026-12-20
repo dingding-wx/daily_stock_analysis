@@ -1,0 +1,18 @@
+今天推荐一个 gitHub 上热度很高的开源项目：股票智能分析系统（zhulinsen/daily_stock_analysis），目前已有 7.7 万+ Star。
+一句话介绍：基于大模型的 A股 / 港股 / 美股 / 日股 / 韩股 / 台股 / 澳股自选股智能分析系统：每天自动抓行情、K 线、技术指标、新闻与公告，生成带评分、买卖点位、风险警报、催化因素的「决策仪表盘」，定时推送到企业微信 / 飞书 / Telegram / Discord / Slack / 邮箱。零服务器也能跑（GitHub Actions 免费定时执行），也可本地 / Docker 部署；还内置 20 种策略的「问股」Agent。
+安装教程：
+1. 最省事（推荐）：Fork 仓库 → Settings→Secrets 配 AI Key（DeepSeek / Gemini / OpenAI 任选其一）→ 配推送 Webhook 与自选股列表 STOCK_LIST → 启用 Actions；
+2. 本地跑：git clone https://github.com/ZhuLinsen/daily_stock_analysis.git && cd daily_stock_analysis；
+3. 装依赖：pip install -r requirements.txt（Windows 建议装到短路径如 C:\dsa）；
+4. 配环境：cp .env.example .env，填入模型 Key、通知渠道与自选股代码（如 600519,hk00700,AAPL）；
+5. 试运行：python main.py --dry-run 先空跑一次验证配置；
+6. Docker 部署：官方镜像 zhulinsen/daily_stock_analysis，一条命令起服务。
+使用流程：
+1. 每日自动分析：默认每个工作日 18:00（北京时间）自动执行并推送决策仪表盘到群 / 邮箱；
+2. 手动分析：python main.py --stocks 600519,hk00700,AAPL --market-review 分析指定个股与大盘；
+3. 问股 Agent：网页 / 机器人 / API 多轮追问，支持均线、缠论、波浪、趋势、量化因子等 20 种内置策略；
+4. 看工作台：Web / 桌面工作台查看历史报告、回测、持仓与配置管理（浅色 / 深色主题）；
+5. 导入持仓：图片、CSV / Excel、剪贴板一键导入，股票代码 / 名称 / 拼音自动补全；
+6. 合规提示：分析结果仅供学习参考，不构成任何投资建议，据此操作风险自负。
+项目地址：https://github.com/ZhuLinsen/daily_stock_analysis
+觉得有用请点赞收藏，下期继续推荐更多爆火开源项目！

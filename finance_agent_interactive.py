@@ -23,8 +23,9 @@ import pandas as pd
 logging.basicConfig(level=logging.WARNING)
 
 # ========= 配置区 =========
-OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
-MODEL_NAME = "qwen2.5:7b-instruct"
+#OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
+OLLAMA_URL = "http://192.168.1.10:11434/v1/chat/completions"
+MODEL_NAME = "qwen2.5:14b-instruct"
 CACHE_TTL = 180
 EM_COOLDOWN_SEC = 120
 DATA_FETCH_TIMEOUT = 25
@@ -387,6 +388,7 @@ def render_by_llm(raw_basic, raw_quote, retries=2):
             parts.append(f"行情数据：{json.dumps(raw_quote, ensure_ascii=False)}")
     parts.append("所有数据仅供参考，不构成投资建议。")
     pre_rendered = "\n\n".join(parts)
+
     sys_prompt = (
         "你是本地金融数据展示助手。\n"
         "仅对下面 Markdown 做排版润色，禁止修改数字、禁止新增内容、禁止输出 JSON。"
@@ -397,19 +399,30 @@ def render_by_llm(raw_basic, raw_quote, retries=2):
             {"role": "system", "content": sys_prompt},
             {"role": "user", "content": pre_rendered},
         ],
-        "stream": False,
-        "keep_alive": -1,
-        "options": {"temperature": 0.0, "num_ctx": 1024, "num_predict": 500},
+        "temperature": 0.0,
+        "max_tokens": 500,
+        "stream": False
     }
+
     for attempt in range(retries):
         try:
             resp = requests.post(OLLAMA_URL, json=payload, timeout=(10, 450))
             resp.raise_for_status()
-            final_ans = resp.json()["message"]["content"].strip()
+            data = resp.json()
+            final_ans = data["choices"][0]["message"]["content"].strip()
             if final_ans.startswith("{") or final_ans.startswith("["):
                 print("[WARN] LLM 返回疑似 JSON，使用原始排版")
                 return pre_rendered
             return final_ans
+        except requests.exceptions.HTTPError as e:
+            if resp is not None and resp.status_code == 404:
+                print("[WARN] 本地大模型服务不可用，仅展示原始抓取数据")
+                return pre_rendered
+            print(f"[WARN] LLM 请求异常：{e}")
+            time.sleep(2)
+        except requests.exceptions.ConnectionError:
+            print("[WARN] 本地大模型服务不可用，仅展示原始抓取数据")
+            return pre_rendered
         except requests.exceptions.ReadTimeout:
             print(f"[WARN] LLM 超时，重试 {attempt+1}/{retries}")
             time.sleep(3)
